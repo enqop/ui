@@ -11,7 +11,11 @@ import { recipes } from "../src/theme/recipe.js";
 
 const root = new URL("../", import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(root, path), "utf8");
-const list = (folder: string) => readdirSync(join(root, folder)).map((name) => `${folder}/${name}`);
+/** Sorted, because each computer gives the files of a folder in its own order. */
+const list = (folder: string) =>
+  readdirSync(join(root, folder))
+    .sort()
+    .map((name) => `${folder}/${name}`);
 const { devDependencies: versions } = JSON.parse(read("package.json")) as {
   devDependencies: Record<string, string>;
 };
@@ -100,9 +104,7 @@ function about(path: string, name: string) {
   return first.replace(/\s+/g, " ") || `${words(name)}.`;
 }
 
-const components = list("src/ui")
-  .filter((path) => path.endsWith(".tsx"))
-  .sort();
+const components = list("src/ui").filter((path) => path.endsWith(".tsx"));
 const tools = ["src/cli/index.ts", "src/styles/tokens.css"];
 
 /** Components that people look for by their own name, and the file they are in. */
