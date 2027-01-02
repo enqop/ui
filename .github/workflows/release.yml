@@ -1,11 +1,8 @@
 name: Release
 
-# After CI has passed on main. The commits since the last tag say what the next version is.
+# CI calls this after everything has passed on main. The commits since the last tag say what the next version is.
 on:
-  workflow_run:
-    workflows: [CI]
-    branches: [main]
-    types: [completed]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -20,17 +17,13 @@ jobs:
     name: Version and Tag
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: >
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26 }
       - name: The next release
         env:
