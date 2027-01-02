@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Anchor, Map as MapIcon, Tent, Waves } from "lucide-react";
+import { Anchor, Map as MapIcon, Tent, Waves, X } from "lucide-react";
 import * as React from "react";
 import { expect } from "storybook/test";
-import { type SortableItem, SortableList } from "@/components/ui";
+import { IconButton, type SortableItem, SortableList } from "@/components/ui";
 
 const steps: SortableItem[] = [
   { id: "map", label: "Read the map", icon: <MapIcon />, note: "5 min" },
@@ -31,5 +31,45 @@ export const Playground: Story = {
     await userEvent.keyboard("{ArrowUp}");
     await expect(canvas.getAllByRole("listitem")[0]).toHaveTextContent("Check the tide");
     await expect(canvas.getByRole("button", { name: "Move Check the tide" })).toHaveFocus();
+  },
+};
+
+/** A row can have its own button. Stop the press there, or the row is picked up instead. */
+export const WithButton: Story = {
+  render: function Plan(args) {
+    const [items, setItems] = React.useState([...args.items]);
+    const remove = (id: string) => setItems(items.filter((item) => item.id !== id));
+    return (
+      <SortableList
+        {...args}
+        items={items.map((item) => ({
+          ...item,
+          note: (
+            <span onPointerDown={(event) => event.stopPropagation()}>
+              <IconButton
+                size="sm"
+                tooltip={false}
+                label={`Remove ${item.label}`}
+                icon={<X />}
+                onClick={() => remove(item.id)}
+              />
+            </span>
+          ),
+        }))}
+        onItemsChange={setItems}
+        className="w-80"
+      />
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const handle = () => canvas.getByRole("button", { name: "Move Check the tide" });
+    handle().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(handle()).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(canvas.getAllByRole("listitem")[3]).toHaveTextContent("Check the tide");
+    await expect(handle()).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Remove Load the boat" }));
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
   },
 };

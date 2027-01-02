@@ -57,3 +57,37 @@ function Plan() {
   );
 }
 ```
+
+### With button
+
+A row can have its own button. Stop the press there, or the row is picked up instead.
+
+```tsx
+// `steps` is the same as above.
+
+function Plan() {
+  const [items, setItems] = React.useState([...steps]);
+  const remove = (id: string) => setItems(items.filter((item) => item.id !== id));
+  return (
+    <SortableList
+      label="What to do first"
+      items={items.map((item) => ({
+        ...item,
+        note: (
+          <span onPointerDown={(event) => event.stopPropagation()}>
+            <IconButton
+              size="sm"
+              tooltip={false}
+              label={`Remove ${item.label}`}
+              icon={<X />}
+              onClick={() => remove(item.id)}
+            />
+          </span>
+        ),
+      }))}
+      onItemsChange={setItems}
+      className="w-80"
+    />
+  );
+}
+```

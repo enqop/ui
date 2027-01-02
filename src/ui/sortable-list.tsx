@@ -55,7 +55,7 @@ export function SortableList({ label, items, onItemsChange, className }: Sortabl
   // A row that was moved with the keys keeps the focus, although its element moved too.
   React.useLayoutEffect(() => {
     if (!focus.current) return;
-    list.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(focus.current)}"] button`)?.focus();
+    list.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(focus.current)}"] > button`)?.focus();
     focus.current = undefined;
   });
 
